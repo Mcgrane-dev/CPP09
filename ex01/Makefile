@@ -1,4 +1,4 @@
-NAME = 01
+NAME = RPN
 
 CXX = c++
 CXXFLAGS = -Wall -Wextra -Werror
@@ -6,22 +6,18 @@ CXXFLAGS = -Wall -Wextra -Werror
 OBJDIR = obj
 
 SRC = 	main.cpp\
-		RPN.cpp\
+		RPN.cpp
 		
-OBJ = $(OBJDIR)/main.o $(OBJDIR)/RPN.o
+OBJ = $(SRC:%.cpp=$(OBJDIR)/%.o)
 
 all: $(NAME)
 
 $(NAME): $(OBJ)
 	$(CXX) $(OBJ) -o $(NAME)
 
-$(OBJDIR)/main.o: main.cpp 
+$(OBJDIR)/%.o: %.cpp RPN.hpp
 	@mkdir -p $(OBJDIR)
-	$(CXX) $(CXXFLAGS) -c main.cpp -o $(OBJDIR)/main.o
-
-$(OBJDIR)/RPN.o: RPN.cpp 
-	@mkdir -p $(OBJDIR)
-	$(CXX) $(CXXFLAGS) -c RPN.cpp -o $(OBJDIR)/RPN.o
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
 	rm -rf $(OBJDIR) $(NAME)
