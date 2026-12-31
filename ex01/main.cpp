@@ -12,6 +12,6 @@ int main(int ac, char **av)
 
 	if(!validateArg(input) || !createStack(input))
 		return 1;
-	// check that at any point int right = 0 then error 
+
 	return 0;
 }
