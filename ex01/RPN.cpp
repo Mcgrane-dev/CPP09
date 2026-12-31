@@ -2,22 +2,10 @@
 
 bool validateArg(const std::string& input)
 {
-	// Check for digit at start
-	if(!isdigit(input[0]))
-	{
-		std::cerr << "Error: Invalid input - invalid first char.\n";
-		return false;
-	}
-	// Check for space at end
-	if(input[input.length() - 1] != '+' && input[input.length() - 1] != '-'
-    && input[input.length() - 1] != '*' && input[input.length() - 1] != '/' )
-	{
-		std::cerr << "Error: Invalid input - invalid last char.\n";
-		return false;
-	}
 	// Check for valid chars & operator count
 	int opCount = 0;
 	int numCount = 0;
+
 	for(size_t i = 0; i < input.length(); i++)
 	{
 		if(!isdigit(input[i]) && input[i] != '+' && input[i] != '-'
@@ -36,12 +24,24 @@ bool validateArg(const std::string& input)
 		std::cerr << "Error: Invalid input.\n";
 		return false;
 	}
+	// Check that first 2 chars are digits
+	if(!isdigit(input[0]) || !isdigit(input[2]))
+	{
+		std::cerr << "Error: Invalid input - invalid first 2 chars.\n";
+		return false;
+	}
+	// Check for operator at end
+	if(input[input.length() - 1] == ' ' || isdigit(input[input.length() - 1]))
+	{
+		std::cerr << "Error: Invalid input - invalid last char.\n";
+		return false;
+	}
 	// Check for valid spaces
 	for(size_t i = 0; i < input.length(); i++)
 	{
 		if(i < input.length() - 1)
 		{
-			if(input[i] != ' ' && input[i + 1] != ' ' && i != input.length() - 1)
+			if(input[i] != ' ' && input[i + 1] != ' ')
 			{
 				std::cerr << "Error: Invalid input - no space separating.\n";
 				return false;
@@ -53,23 +53,12 @@ bool validateArg(const std::string& input)
 			}
 		}
 	}
-	// Make sure last char is operator
-	if(isdigit(input[input.length() - 1]))
-	{
-		std::cerr << "Error: Invalid input - last char.\n";
-		return false;
-	}
-	if(!isdigit(input[2]))
-	{
-		std::cerr << "Error: Invalid input - third char.\n";
-		return false;
-	}
 	return true;
 }
 
-bool createStack(std::string& input, std::stack<int>& nums)
+bool createStack(const std::string& input)
 {
-	int result;
+	std::stack<int> nums;
 
 	for(size_t i = 0; i < input.length(); i++)
 	{
@@ -81,18 +70,29 @@ bool createStack(std::string& input, std::stack<int>& nums)
 			nums.push(digit);
 		}
 		else
-			updateResult(input, nums, i, result);
+		{
+			if(nums.size() < 2)
+			{
+				std::cerr << "Error: Invalid input.\n";
+				return false;
+			}
+			if(!updateResult(input, nums, i))
+			{
+				std::cerr << "Error: Invalid input - cannot divide digit by zero.\n";
+				return false;
+			}
+		}
 	}
-	if(nums.size() != 0)
+	if(nums.size() != 1)
 	{
 		std::cerr << "Error: Invalid input.\n";
 		return false;
 	}
-	std::cout << "Result: " << result << "\n";
+	std::cout << "Result: " << nums.top() << "\n";
 	return true;
 }
 
-void updateResult(std::string& input, std::stack<int>& nums, size_t i, int& result)
+bool updateResult(const std::string& input, std::stack<int>& nums, const size_t& i)
 {
 	int right = nums.top();
 	nums.pop();
@@ -101,26 +101,21 @@ void updateResult(std::string& input, std::stack<int>& nums, size_t i, int& resu
 
 	if(input[i] == '+')
 	{
-		result = left + right;
-		if(i < input.length() - 1)
-			nums.push(result);
+		nums.push(left + right);
 	}
 	else if(input[i] == '-')
 	{
-		result = left - right;
-		if(i < input.length() - 1)
-			nums.push(result);
+		nums.push(left - right);
 	}
 	else if(input[i] == '*')
 	{
-		result = left * right;
-		if(i < input.length() - 1)
-			nums.push(result);
+		nums.push(left * right);
 	}
 	else if(input[i] == '/')
 	{
-		result = left / right;
-		if(i < input.length() - 1)
-			nums.push(result);
+		if(right == 0)
+			return false;
+		nums.push(left / right);
 	}
+	return true;
 }
